@@ -1,0 +1,36 @@
+{% extends "documents/base.html" %}
+{% block title %}Documents{% endblock %}
+{% block heading %}Documents{% endblock %}
+{% block subheading %}Search and filter registered documents{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <form method="get" class="filter-grid">
+        <input type="search" name="q" value="{{ f.q }}" placeholder="Number, subject, description">
+        <select name="type"><option value="">All types</option>{% for t in types %}<option value="{{ t.pk }}" {% if f.type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+        <select name="department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if f.department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+        <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s.pk }}" {% if f.status == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+        <select name="priority"><option value="">All priorities</option>{% for v, l in priorities %}<option value="{{ v }}" {% if f.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <input type="text" name="sender" value="{{ f.sender }}" placeholder="Sender name">
+        <input type="text" name="receiver" value="{{ f.receiver }}" placeholder="Current receiver">
+        <input type="date" name="date_from" value="{{ f.date_from }}" title="Received from">
+        <input type="date" name="date_to" value="{{ f.date_to }}" title="Received to">
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Filter</button>
+            <a class="secondary-button" href="{% url 'documents_list' %}">Clear</a>
+            {% if can_register %}<a class="primary-button" href="{% url 'document_register' %}">+ Register</a>{% endif %}
+        </div>
+    </form>
+</section>
+
+<section class="content-card">
+    <div class="table-wrapper">{% include "documents/_doc_table.html" %}</div>
+    {% if page.paginator.num_pages > 1 %}
+    <div class="pager">
+        {% if page.has_previous %}<a class="secondary-button" href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="secondary-button" href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

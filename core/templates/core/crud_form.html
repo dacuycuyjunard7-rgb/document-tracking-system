@@ -1,0 +1,15 @@
+{% extends "documents/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<section class="content-card form-card">
+    <form method="post" novalidate {% if multipart %}enctype="multipart/form-data"{% endif %}>
+        {% csrf_token %}
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+            <button type="submit" class="primary-button">Save</button>
+            <a class="secondary-button" href="{% url back %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "documents/base.html" %}
+{% block title %}Release {{ doc.document_number }}{% endblock %}
+{% block heading %}Release {{ doc.document_number }}{% endblock %}
+{% block subheading %}{{ doc.subject }}{% endblock %}
+{% block content %}
+<section class="content-card form-card">
+    {% if problems %}
+    <div class="form-error"><strong>This document cannot be released yet:</strong>
+        <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    <a class="secondary-button" href="{% url 'document_detail' doc.pk %}">Back to document</a>
+    {% else %}
+    <form method="post" novalidate>{% csrf_token %}
+        {% include "core/_form_fields.html" %}
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Release document</button>
+            <a class="secondary-button" href="{% url 'document_detail' doc.pk %}">Cancel</a>
+        </div>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

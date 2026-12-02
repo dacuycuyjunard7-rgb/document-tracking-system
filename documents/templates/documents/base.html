@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocTrack{% endblock %} | Document Tracking System</title>
+    <link rel="stylesheet" href="{% static 'documents/css/style.css' %}">
+    <script src="{% static 'documents/js/script.js' %}" defer></script>
+</head>
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">D</div>
+            <div>
+                <h2>DocTrack</h2>
+                <p>Document Management</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% with current=request.resolver_match.url_name %}
+            <p class="nav-label">MAIN MENU</p>
+            <a href="{% url 'dashboard' %}" class="nav-link {% if current == 'dashboard' %}active{% endif %}"><span>▦</span> Dashboard</a>
+            <a href="{% url 'documents_list' %}" class="nav-link {% if current == 'documents_list' %}active{% endif %}"><span>▤</span> Documents</a>
+            <a href="{% url 'routing' %}" class="nav-link {% if current == 'routing' %}active{% endif %}"><span>⇄</span> Routing</a>
+            <a href="{% url 'approvals' %}" class="nav-link {% if current == 'approvals' %}active{% endif %}"><span>✓</span> Approvals</a>
+            <a href="{% url 'releases' %}" class="nav-link {% if current == 'releases' %}active{% endif %}"><span>↗</span> Releases</a>
+
+            {% if can_report or can_manage_people or is_admin %}
+            <p class="nav-label">MANAGEMENT</p>
+            {% if can_report %}<a href="{% url 'reports' %}" class="nav-link {% if current == 'reports' %}active{% endif %}"><span>▧</span> Reports</a>{% endif %}
+            {% if can_manage_people %}
+            <a href="{% url 'senders_list' %}" class="nav-link"><span>♙</span> Senders</a>
+            <a href="{% url 'receivers_list' %}" class="nav-link"><span>♙</span> Receivers</a>
+            <a href="{% url 'document-types_list' %}" class="nav-link"><span>▤</span> Document Types</a>
+            {% endif %}
+            {% if is_admin %}
+            <a href="{% url 'employees_list' %}" class="nav-link"><span>♙</span> Employees</a>
+            <a href="{% url 'departments_list' %}" class="nav-link"><span>▥</span> Departments</a>
+            <a href="{% url 'users_list' %}" class="nav-link"><span>⚙</span> Users</a>
+            <a href="{% url 'roles_list' %}" class="nav-link"><span>⚙</span> Roles</a>
+            <a href="{% url 'approval-levels_list' %}" class="nav-link"><span>✓</span> Approval Levels</a>
+            {% endif %}
+            {% endif %}
+            {% endwith %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+            <div>
+                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                <p>{{ request.user.role.name|default:"No role assigned" }}</p>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-button">Sign out</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>{% block heading %}{% endblock %}</h1>
+                <p>{% block subheading %}{% endblock %}</p>
+            </div>
+            <div class="topbar-actions">
+                {% block search %}{% endblock %}
+                <a class="notification-button" href="{% url 'notifications' %}" aria-label="Notifications">♧{% if unread_count %}<span class="notification-dot"></span><span class="badge-count">{{ unread_count }}</span>{% endif %}</a>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="flash-wrap">{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="page-footer">Document Tracking System · {% block footer_name %}DocTrack{% endblock %}</footer>
+    </main>
+</div>
+</body>
+</html>

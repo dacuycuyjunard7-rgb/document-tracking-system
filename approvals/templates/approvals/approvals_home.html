@@ -1,0 +1,44 @@
+{% extends "documents/base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block heading %}Approvals{% endblock %}
+{% block subheading %}Documents awaiting review and approval{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <h3>Waiting for your decision</h3>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>DOC NO.</th><th>SUBJECT</th><th>LEVEL</th><th>PRIORITY</th><th></th></tr></thead>
+        <tbody>
+        {% for d, a in mine %}
+            <tr><td>{{ d.document_number }}</td><td>{{ d.subject }}</td><td>{{ a.level.title }}</td>
+                <td>{{ d.get_priority_display }}</td>
+                <td><a class="primary-button" href="{% url 'document_detail' d.pk %}">Review</a></td></tr>
+        {% empty %}<tr><td colspan="5">Nothing is waiting for you.</td></tr>{% endfor %}
+        </tbody></table></div>
+</section>
+
+<section class="content-card">
+    <h3>All documents in approval</h3>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>DOC NO.</th><th>SUBJECT</th><th>OFFICE</th><th>CURRENT LEVEL</th></tr></thead>
+        <tbody>
+        {% for d, a in waiting %}
+            <tr><td><a class="text-link" href="{% url 'document_detail' d.pk %}">{{ d.document_number }}</a></td>
+                <td>{{ d.subject }}</td><td>{{ d.current_department|default:"—" }}</td><td>{{ a.level.title }} ({{ a.get_status_display }})</td></tr>
+        {% empty %}<tr><td colspan="4">No documents in approval.</td></tr>{% endfor %}
+        </tbody></table></div>
+</section>
+
+<section class="content-card">
+    <h3>Approval history</h3>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>DATE</th><th>DOC NO.</th><th>LEVEL</th><th>ACTION</th><th>BY</th><th>COMMENTS</th></tr></thead>
+        <tbody>
+        {% for h in history %}
+            <tr><td>{{ h.acted_at|date:"M d, Y H:i" }}</td>
+                <td><a class="text-link" href="{% url 'document_detail' h.approval.document_id %}">{{ h.approval.document.document_number }}</a></td>
+                <td>{{ h.approval.level.title }}</td><td>{{ h.get_action_display }}</td><td>{{ h.actor.username }}</td><td>{{ h.comments|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="6">No decisions yet.</td></tr>{% endfor %}
+        </tbody></table></div>
+</section>
+{% endblock %}

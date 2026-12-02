@@ -1,0 +1,18 @@
+{% extends "documents/base.html" %}
+{% block title %}Release confirmation{% endblock %}
+{% block heading %}Release confirmation{% endblock %}
+{% block content %}
+<section class="content-card">
+    {% if release %}
+    <dl class="info-grid">
+        <div><dt>Release number</dt><dd>{{ release.release_number }}</dd></div>
+        <div><dt>Document</dt><dd>{{ doc.document_number }} — {{ doc.subject }}</dd></div>
+        <div><dt>Released to</dt><dd>{{ release.released_to_department }}{% if release.released_to_receiver %} · {{ release.released_to_receiver.name }}{% endif %}</dd></div>
+        <div><dt>Released by</dt><dd>{{ release.released_by.get_full_name|default:release.released_by.username }}</dd></div>
+        <div><dt>Date</dt><dd>{{ release.release_date|date:"M d, Y H:i" }}</dd></div>
+        <div><dt>Status</dt><dd><span class="status-badge released">{{ doc.status.label }}</span></dd></div>
+    </dl>
+    {% else %}<p>No release has been recorded for this document.</p>{% endif %}
+    <a class="primary-button" href="{% url 'document_detail' doc.pk %}">View document</a>
+</section>
+{% endblock %}

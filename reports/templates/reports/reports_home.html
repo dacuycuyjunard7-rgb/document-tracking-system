@@ -1,0 +1,41 @@
+{% extends "documents/base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block subheading %}{{ title }} report{% endblock %}
+{% block content %}
+<section class="content-card no-print">
+    <div class="tab-row">{% for k, label in kinds %}<a class="tab {% if k == kind %}active{% endif %}" href="?kind={{ k }}">{{ label }}</a>{% endfor %}</div>
+    {% if kind != "performance" %}
+    <form method="get" class="filter-grid">
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="date" name="date_from" value="{{ f.date_from }}" title="From">
+        <input type="date" name="date_to" value="{{ f.date_to }}" title="To">
+        <select name="department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if f.department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+        {% if kind == "inventory" %}
+        <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s.pk }}" {% if f.status == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
+        <select name="type"><option value="">All types</option>{% for t in types %}<option value="{{ t.pk }}" {% if f.type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+        {% endif %}
+        <div class="form-actions"><button class="primary-button">Apply</button></div>
+    </form>
+    {% endif %}
+    <div class="action-row">
+        <a class="secondary-button" href="?{{ querystring }}&export=csv">Export CSV</a>
+        <button class="secondary-button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+</section>
+
+<section class="content-card">
+    <h3>Summary</h3>
+    <ul class="plain-list">{% for label, value in summary %}<li><strong>{{ label }}:</strong> {{ value }}</li>{% endfor %}</ul>
+</section>
+{% if kind != "performance" %}
+<section class="content-card">
+    <h3>Details ({{ rows|length }})</h3>
+    <div class="table-wrapper"><table>
+        <thead><tr>{% for h in headers %}<th>{{ h|upper }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>
+        {% empty %}<tr><td colspan="{{ headers|length }}">No data for these filters.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endif %}
+{% endblock %}

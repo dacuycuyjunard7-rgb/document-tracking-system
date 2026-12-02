@@ -1,0 +1,61 @@
+{% extends "documents/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block subheading %}Overview of your document tracking system{% endblock %}
+{% block search %}{% include "documents/_search.html" %}{% endblock %}
+
+{% block content %}
+<section class="welcome-section">
+    <div>
+        <h2>Welcome back, {{ request.user.get_full_name|default:request.user.username }}</h2>
+        <p>Here's what's happening with your documents today.</p>
+    </div>
+    {% if can_register %}<a class="primary-button" href="{% url 'document_register' %}">+ Register Document</a>{% endif %}
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card"><div class="stat-icon blue">▤</div><p>Total Documents</p><h2>{{ total }}</h2><span class="stat-note">All documents you can access</span></article>
+    <article class="stat-card"><div class="stat-icon orange">◷</div><p>Pending Approval</p><h2>{{ pending_approval }}</h2><span class="stat-note">Awaiting review</span></article>
+    <article class="stat-card"><div class="stat-icon purple">⇄</div><p>In Transit</p><h2>{{ in_transit }}</h2><span class="stat-note">Currently being routed</span></article>
+    <article class="stat-card"><div class="stat-icon green">✓</div><p>Released</p><h2>{{ released }}</h2><span class="stat-note">Successfully released</span></article>
+    <article class="stat-card"><div class="stat-icon red">!</div><p>Overdue</p><h2>{{ overdue }}</h2><span class="stat-note">Past their due date</span></article>
+</section>
+
+<section class="chart-grid">
+    <article class="content-card"><h3>Documents by status</h3><div class="chart-box"><canvas id="chart-status"></canvas></div></article>
+    <article class="content-card"><h3>Documents per month</h3><div class="chart-box"><canvas id="chart-monthly"></canvas></div></article>
+    <article class="content-card"><h3>By department</h3><div class="chart-box"><canvas id="chart-department"></canvas></div></article>
+    <article class="content-card"><h3>By document type</h3><div class="chart-box"><canvas id="chart-type"></canvas></div></article>
+</section>
+
+<section class="content-card">
+    <div class="section-header">
+        <div><h2>Recent Documents</h2><p>Track the latest registered documents</p></div>
+        <a href="{% url 'documents_list' %}" class="text-link">View all →</a>
+    </div>
+    <div class="table-wrapper">{% include "documents/_doc_table.html" with documents=recent %}</div>
+</section>
+
+{{ charts|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    if (typeof Chart === "undefined") { return; }
+    var c = JSON.parse(document.getElementById("chart-data").textContent);
+    var palette = ["#3768d7", "#fd7e14", "#198754", "#6f42c1", "#dc3545", "#20c997", "#ffc107", "#0dcaf0"];
+    function make(id, type, d, colors) {
+        var el = document.getElementById(id);
+        if (!el || !d.labels.length) { if (el) { el.parentNode.innerHTML = '<p class="muted">No data yet.</p>'; } return; }
+        new Chart(el, { type: type,
+            data: { labels: d.labels, datasets: [{ data: d.data, backgroundColor: colors || palette, borderColor: "#3768d7", fill: false, tension: 0.3 }] },
+            options: { responsive: true, maintainAspectRatio: false,
+                       plugins: { legend: { display: type === "doughnut", position: "bottom" } },
+                       scales: type === "doughnut" ? {} : { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+    }
+    make("chart-status", "doughnut", c.status, c.status.colors);
+    make("chart-monthly", "line", c.monthly);
+    make("chart-department", "bar", c.department);
+    make("chart-type", "bar", c.type);
+})();
+</script>
+{% endblock %}
