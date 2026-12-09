@@ -36,7 +36,8 @@ def release_document(document, user, to_department, to_receiver, purpose="", rem
         raise WorkflowError("Cannot release: " + " ".join(problems))
     if not to_department.is_active:
         raise WorkflowError("The destination office is inactive.")
-    if to_receiver is not None and (not to_receiver.is_active or to_receiver.department_id != to_department.id):
+    if to_receiver is not None and (not to_receiver.is_active or to_receiver.employee is None or not to_receiver.employee.is_active
+            or to_receiver.employee.department_id != to_department.id):
         raise WorkflowError("The selected receiver is not valid for that office.")
     if doc.status.code == "APPROVED":
         change_status(doc, "FOR_RELEASE", user, "Prepared for release")

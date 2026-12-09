@@ -13,4 +13,4 @@ class ReleaseForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["released_to_department"].queryset = Department.objects.filter(is_active=True)
-        self.fields["released_to_receiver"].queryset = Receiver.objects.filter(is_active=True)
+        self.fields["released_to_receiver"].queryset = Receiver.objects.filter(is_active=True, employee__is_active=True).select_related("employee", "employee__department")

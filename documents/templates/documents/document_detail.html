@@ -24,7 +24,7 @@
         <div><dt>Confidentiality</dt><dd>{{ doc.get_confidentiality_display }}</dd></div>
         <div><dt>Date received</dt><dd>{{ doc.date_received|date:"M d, Y" }}</dd></div>
         <div><dt>Sender</dt><dd>{{ doc.sender }} ({{ doc.sender_department }})</dd></div>
-        <div><dt>Currently with</dt><dd>{{ doc.current_department|default:"—" }}{% if doc.current_receiver %} · {{ doc.current_receiver.name }}{% endif %}</dd></div>
+        <div><dt>Currently with</dt><dd>{{ doc.current_department|default:"—" }}{% if doc.current_receiver %} · {{ doc.current_receiver.employee.full_name }}{% endif %}</dd></div>
         <div><dt>Registered by</dt><dd>{{ doc.created_by.get_full_name|default:doc.created_by.username }}</dd></div>
         <div><dt>Registered on</dt><dd>{{ doc.created_at|date:"M d, Y H:i" }}</dd></div>
     </dl>

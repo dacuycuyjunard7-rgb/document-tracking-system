@@ -7,7 +7,7 @@
     <dl class="info-grid">
         <div><dt>Release number</dt><dd>{{ release.release_number }}</dd></div>
         <div><dt>Document</dt><dd>{{ doc.document_number }} — {{ doc.subject }}</dd></div>
-        <div><dt>Released to</dt><dd>{{ release.released_to_department }}{% if release.released_to_receiver %} · {{ release.released_to_receiver.name }}{% endif %}</dd></div>
+        <div><dt>Released to</dt><dd>{{ release.released_to_department }}{% if release.released_to_receiver %} · {{ release.released_to_receiver.employee.full_name }}{% endif %}</dd></div>
         <div><dt>Released by</dt><dd>{{ release.released_by.get_full_name|default:release.released_by.username }}</dd></div>
         <div><dt>Date</dt><dd>{{ release.release_date|date:"M d, Y H:i" }}</dd></div>
         <div><dt>Status</dt><dd><span class="status-badge released">{{ doc.status.label }}</span></dd></div>

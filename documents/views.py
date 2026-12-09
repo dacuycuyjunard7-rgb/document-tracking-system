@@ -89,7 +89,7 @@ def documents_list(request):
     if g.get("sender"):
         qs = qs.filter(sender__employee__full_name__icontains=g["sender"].strip())
     if g.get("receiver"):
-        qs = qs.filter(current_receiver__name__icontains=g["receiver"].strip())
+        qs = qs.filter(current_receiver__employee__full_name__icontains=g["receiver"].strip())
     if g.get("date_from"):
         qs = qs.filter(date_received__gte=g["date_from"])
     if g.get("date_to"):
