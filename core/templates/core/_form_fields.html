@@ -1,9 +1,43 @@
-{% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+
+{% if form.non_field_errors %}
+<div class="form-error">{{ form.non_field_errors }}</div>
+{% endif %}
+
 {% for field in form %}
-<div class="form-group">
-    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
-    {{ field }}
-    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
-    {% for e in field.errors %}<small class="form-error">{{ e }}</small>{% endfor %}
-</div>
+    {% if field.name == "is_active" %}
+        <div class="form-group toggle-field">
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            <label class="toggle-switch">
+                {{ field }}
+                <span class="toggle-slider"></span>
+            </label>
+
+            {% if field.help_text %}
+                <small class="muted">{{ field.help_text }}</small>
+            {% endif %}
+
+            {% for e in field.errors %}
+                <small class="form-error">{{ e }}</small>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}{% if field.field.required %} *{% endif %}
+            </label>
+
+            {{ field }}
+
+            {% if field.help_text %}
+                <small class="muted">{{ field.help_text }}</small>
+            {% endif %}
+
+            {% for e in field.errors %}
+                <small class="form-error">{{ e }}</small>
+            {% endfor %}
+        </div>
+    {% endif %}
 {% endfor %}
