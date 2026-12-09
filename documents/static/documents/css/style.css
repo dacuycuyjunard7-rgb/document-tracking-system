@@ -724,3 +724,126 @@ td.actions { white-space: nowrap; display: flex; gap: 12px; }
 .badge-count { background: #dc3545; color: #fff; border-radius: 10px; font-size: 10px; padding: 1px 6px; margin-left: 4px; }
 .notification-button { color: inherit; }
 @media print { .sidebar, .topbar, .no-print, .page-footer { display: none !important; } .main-content { width: 100%; } }
+
+
+/* Documents filter layout */
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.filter-field label,
+.filter-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #344054;
+}
+
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+    outline: none;
+    border-color: #3974d6;
+    box-shadow: 0 0 0 3px rgba(57, 116, 214, 0.12);
+}
+
+.filter-search {
+    grid-column: span 2;
+}
+
+.filter-date-range {
+    grid-column: span 2;
+}
+
+.date-range-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.date-range-inputs label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    color: #667085;
+    font-weight: 500;
+}
+
+.filter-date-range small {
+    color: #8490a0;
+    font-size: 12px;
+}
+
+.filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+}
+
+.filter-actions a,
+.filter-actions button {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-search,
+    .filter-date-range {
+        grid-column: span 2;
+    }
+}
+
+/* Mobile */
+@media (max-width: 550px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-search,
+    .filter-date-range,
+    .filter-actions {
+        grid-column: 1;
+    }
+
+    .date-range-inputs {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-actions > * {
+        flex: 1 1 100%;
+    }
+}

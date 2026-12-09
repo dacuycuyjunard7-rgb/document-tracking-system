@@ -5,22 +5,112 @@
 
 {% block content %}
 <section class="content-card">
-    <form method="get" class="filter-grid">
-        <input type="search" name="q" value="{{ f.q }}" placeholder="Number, subject, description">
-        <select name="type"><option value="">All types</option>{% for t in types %}<option value="{{ t.pk }}" {% if f.type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
-        <select name="department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.pk }}" {% if f.department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
-        <select name="status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s.pk }}" {% if f.status == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.label }}</option>{% endfor %}</select>
-        <select name="priority"><option value="">All priorities</option>{% for v, l in priorities %}<option value="{{ v }}" {% if f.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-        <input type="text" name="sender" value="{{ f.sender }}" placeholder="Sender name">
-        <input type="text" name="receiver" value="{{ f.receiver }}" placeholder="Current receiver">
-        <input type="date" name="date_from" value="{{ f.date_from }}" title="Received from">
-        <input type="date" name="date_to" value="{{ f.date_to }}" title="Received to">
-        <div class="form-actions">
-            <button class="primary-button" type="submit">Filter</button>
-            <a class="secondary-button" href="{% url 'documents_list' %}">Clear</a>
-            {% if can_register %}<a class="primary-button" href="{% url 'document_register' %}">+ Register</a>{% endif %}
+    
+<form method="get" class="filter-grid">
+
+    <div class="filter-field filter-search">
+        <label for="filter-q">Search documents</label>
+        <input id="filter-q" type="search" name="q"
+               value="{{ f.q }}"
+               placeholder="Number, subject, or description">
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-type">Document Type</label>
+        <select id="filter-type" name="type">
+            <option value="">All types</option>
+            {% for t in types %}
+            <option value="{{ t.pk }}" {% if f.type == t.pk|stringformat:"s" %}selected{% endif %}>
+                {{ t.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-department">Department</label>
+        <select id="filter-department" name="department">
+            <option value="">All departments</option>
+            {% for d in departments %}
+            <option value="{{ d.pk }}" {% if f.department == d.pk|stringformat:"s" %}selected{% endif %}>
+                {{ d.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-status">Document Status</label>
+        <select id="filter-status" name="status">
+            <option value="">All statuses</option>
+            {% for s in statuses %}
+            <option value="{{ s.pk }}" {% if f.status == s.pk|stringformat:"s" %}selected{% endif %}>
+                {{ s.label }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-priority">Priority</label>
+        <select id="filter-priority" name="priority">
+            <option value="">All priorities</option>
+            {% for v, l in priorities %}
+            <option value="{{ v }}" {% if f.priority == v %}selected{% endif %}>
+                {{ l }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-sender">Sender</label>
+        <input id="filter-sender" type="text" name="sender"
+               value="{{ f.sender }}" placeholder="Enter sender name">
+    </div>
+
+    <div class="filter-field">
+        <label for="filter-receiver">Current Receiver</label>
+        <input id="filter-receiver" type="text" name="receiver"
+               value="{{ f.receiver }}" placeholder="Enter receiver name">
+    </div>
+
+    <div class="filter-field filter-date-range">
+        <span class="filter-label">Received Date Range</span>
+        <div class="date-range-inputs">
+            <label for="filter-date-from">
+                From
+                <input id="filter-date-from" type="date"
+                       name="date_from" value="{{ f.date_from }}">
+            </label>
+
+            <label for="filter-date-to">
+                To
+                <input id="filter-date-to" type="date"
+                       name="date_to" value="{{ f.date_to }}">
+            </label>
         </div>
-    </form>
+        <small>Select a start and end date to narrow your results.</small>
+    </div>
+
+    <div class="form-actions filter-actions">
+        <button class="primary-button" type="submit">
+            Filter Documents
+        </button>
+
+        <a class="secondary-button" href="{% url 'documents_list' %}">
+            Clear Filters
+        </a>
+
+        {% if can_register %}
+        <a class="primary-button" href="{% url 'document_register' %}">
+            + Register Document
+        </a>
+        {% endif %}
+    </div>
+
+</form>
+
 </section>
 
 <section class="content-card">
