@@ -18,9 +18,12 @@ urlpatterns = (
                 columns=[("Employee", "employee"), ("Department", "employee__department"), ("Active", "is_active")],
                 roles=(CLERK,), fields=["employee", "is_active"], search_fields=("employee__full_name",))
     + crud_urls("receivers", Receiver, "Receivers",
-                columns=[("Receiver ID", "receiver_id"), ("Name", "name"), ("Department", "department"),
-                         ("Office", "office"), ("Active", "is_active")],
-                roles=(CLERK,), fields=["receiver_id", "name", "position", "department", "office", "email",
-                                        "contact_number", "is_active"],
-                search_fields=("receiver_id", "name", "office"))
+                columns=[
+                    ("Receiver ID", "receiver_id"),
+                    ("Employee", "employee"),
+                    ("Active", "is_active")
+                ],
+                roles=(CLERK,),
+                fields=["employee", "is_active"],                
+                search_fields=("receiver_id",))
 )

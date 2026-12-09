@@ -39,16 +39,37 @@ class Sender(models.Model):
         return self.employee.full_name
 
 
+
+
 class Receiver(models.Model):
-    """Lab 6: Receiver ID, Name, Position, Department, Office, Email, Contact, Status."""
-    receiver_id = models.CharField(max_length=30, unique=True)
-    name = models.CharField(max_length=150)
-    position = models.CharField(max_length=100, blank=True)
-    department = models.ForeignKey(Department, on_delete=models.PROTECT, related_name="receivers")
-    office = models.CharField(max_length=150, blank=True)
-    email = models.EmailField(blank=True)
-    contact_number = models.CharField(max_length=30, blank=True)
+    """Receiver profile linked to an existing employee."""
+
+    receiver_id = models.CharField(
+        max_length=30,
+        unique=True,
+        blank=True
+    )
+
+    employee = models.OneToOneField(
+        Employee,
+        on_delete=models.PROTECT,
+        related_name="receiver_profile",
+        null=True,
+        blank=True
+    )
+
     is_active = models.BooleanField(default=True)
 
+    def save(self, *args, **kwargs):
+        if not self.receiver_id:
+            last_receiver = Receiver.objects.order_by("-id").first()
+            next_number = (last_receiver.id + 1) if last_receiver else 1
+            self.receiver_id = f"REC-{next_number:04d}"
+
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.receiver_id} - {self.name}"
+        return (
+            f"{self.receiver_id} - "
+            f"{self.employee.full_name if self.employee else 'No employee assigned'}"
+        )

@@ -14,7 +14,7 @@ from .models import Routing, RoutingHistory
 @transaction.atomic
 def route_document(document, user, to_department, assigned_person, due_date, purpose,
                    instructions="", remarks=""):
-    doc = Document.objects.select_for_update().select_related("status", "current_department").get(pk=document.pk)
+    doc = Document.objects.select_for_update(of=("self",)).select_related("status", "current_department").get(pk=document.pk)
     if not can_handle(user, doc):
         raise WorkflowError("You are not allowed to route this document from its current office.")
     from_dept = doc.current_department or doc.sender_department
@@ -23,9 +23,9 @@ def route_document(document, user, to_department, assigned_person, due_date, pur
     if to_department_id_same(from_dept, to_department):
         raise WorkflowError("A document cannot be routed to the office that already holds it.")
     if assigned_person is not None:
-        if not assigned_person.is_active:
+        if not assigned_person.is_active or not assigned_person.employee.is_active:
             raise WorkflowError("The selected receiver is inactive.")
-        if assigned_person.department_id != to_department.id:
+        if assigned_person.employee.department_id != to_department.id:
             raise WorkflowError("The selected receiver does not belong to the destination office.")
     if due_date < timezone.localdate():
         raise WorkflowError("The due date cannot be in the past.")

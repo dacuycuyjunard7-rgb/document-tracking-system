@@ -58,6 +58,7 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = 'accounts.User'   # must be set BEFORE the first migrate
 AUTHENTICATION_BACKENDS = ['accounts.backends.LockoutBackend']   # Lab 41 lockout
 
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -101,7 +102,10 @@ DATABASES = {
         'PASSWORD': os.getenv('DB_PASSWORD'),
         'HOST': os.getenv('DB_HOST'),
         'PORT': os.getenv('DB_PORT'),
-        'OPTIONS': {'sslmode': 'require'},   # Supabase requires SSL
+        'OPTIONS': {
+            'sslmode': 'require',
+            'connect_timeout': 10,
+            },   # Supabase requires SSL
         'CONN_MAX_AGE': 60,
     }
 }
