@@ -40,8 +40,13 @@ def submit_for_approval(document, user):
 
 @transaction.atomic
 def decide_approval(approval_id, user, action, comments=""):
-    approval = Approval.objects.select_for_update().select_related("document", "level", "level__approver_role").get(
-        pk=approval_id)
+    approval = Approval.objects.select_for_update(
+    of=("self",)
+).select_related(
+    "document",
+    "level",
+    "level__approver_role"
+).get(pk=approval_id)
     doc = Document.objects.select_for_update().select_related("status").get(pk=approval.document_id)
     comments = (comments or "").strip()
     if doc.status.code != "FOR_APPROVAL":
