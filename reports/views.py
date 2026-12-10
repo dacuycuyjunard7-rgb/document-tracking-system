@@ -72,8 +72,8 @@ def _routing(request, visible, g):
         qs = qs.filter(to_department_id=g["department"]) | qs.filter(from_department_id=g["department"])
     items = list(qs.order_by("-routing_date"))
     headers = ["Doc No.", "From", "To", "Assigned", "Routed", "Due", "State", "Received"]
-    rows = [[r.document.document_number, r.from_department.name, r.to_department.name,
-             r.assigned_person.name if r.assigned_person else "", r.routing_date.strftime("%Y-%m-%d %H:%M"),
+    rows = [[r.document.document_number, r.from_department.name, r.to_department.name,r.assigned_person.employee.full_name if r.assigned_person else ""
+            , r.routing_date.strftime("%Y-%m-%d %H:%M"),
              r.due_date, r.get_state_display(), r.received_at.strftime("%Y-%m-%d %H:%M") if r.received_at else ""]
             for r in items]
     summary = [("Documents routed", len(items)),
